@@ -1,0 +1,29 @@
+name: Deploy site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - name: Fetch site files
+        run: |
+          curl -fsSL -o s.zip https://tapioapp.pythonanywhere.com/preview-c47206577f/dan-gh.zip
+          mkdir _site
+          unzip -q s.zip -d _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: d
+        uses: actions/deploy-pages@v4
